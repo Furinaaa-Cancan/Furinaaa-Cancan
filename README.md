@@ -32,9 +32,11 @@ Combining machine learning and epidemiological modeling for heterogeneity-driven
 
 **Resonance · Embodiment · Musicality**
 
-A self-founded research group exploring virtual character design, voice and musical expression through AI-driven workflows with Codex and Claude.
+A research group I founded to explore how virtual characters move, speak and sing. We use Codex and Claude throughout the creative process.
 
-**Live2D · AI Voice · AI Singing** — From illustration, layering and rigging to character speech synthesis, vocal separation, voice conversion and mixing.
+**Live2D · AI Voice · AI Singing · 3D Character Modeling**
+
+We illustrate and rig Live2D characters, synthesize speech and produce singing vocals through vocal separation, voice conversion and mixing. In 3D, we model individual parts, rig and skin characters, then test their movement in real time.
 
 ---
 
