@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchProfile, summarize, renderCard, renderDailySummary } from './profile-card.mjs';
+import { readFileSync } from 'node:fs';
+import { fetchProfile, summarize, renderCard, renderDailySummary, renderReadme } from './profile-card.mjs';
 
 function profile(counts, start = '2026-10-01') {
   return {
@@ -68,18 +69,34 @@ test('calendar duplicates do not inflate totals; conflicting or missing dates fa
   assert.throws(() => summarize(profile([-1]), now), /Invalid/);
 });
 
+test('README links directly to both panels and updates only the card alt text', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const root = 'https://raw.githubusercontent.com/Furinaaa-Cancan/Furinaaa-Cancan/main/profile';
+  assert.ok(readme.includes(`srcset="${root}/activity-mobile.svg"`));
+  assert.ok(readme.includes(`src="${root}/activity.svg"`));
+  const data = summarize(profile([1200, 3]), new Date('2026-10-02T10:00:00Z'));
+  const source = '<img src="other.svg" alt="Keep me">\n' + readme;
+  const updated = renderReadme(source, data);
+  const expected = 'alt="⭐ 185 stars · 🔥 2-day streak · 1,203 contributions"';
+  assert.equal(updated, source.replace(/alt="⭐ [^"]*"/, expected));
+  assert.ok(updated.includes(expected));
+  assert.equal(renderReadme(updated, data), updated);
+  assert.throws(() => renderReadme('', data), /Expected one profile card/);
+  assert.throws(() => renderReadme(readme + readme, data), /Expected one profile card/);
+});
+
 test('desktop and mobile panels handle an empty activity period and escape user text', () => {
   const data = summarize(profile([0, 0, 0]), new Date('2026-10-03T10:00:00Z'));
   data.name = 'A&B<test>';
   data.login = 'A&B<test>';
   for (const compact of [false, true]) {
     const svg = renderCard(data, compact);
-    const markup = svg.replace(/data:image\/png;base64,[A-Za-z0-9+/=]+/g, 'embedded-image');
+    const markup = svg.replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g, 'embedded-image');
     assert.ok(svg.includes('A&amp;B&lt;test&gt;'), 'user text must be escaped');
     assert.ok(!/NaN|Infinity|undefined/.test(markup), 'all coordinates and values must be finite');
     assert.ok(svg.includes('0 contributions in the last 30 days'));
     assert.ok(svg.includes(compact ? 'viewBox="0 0 480 828"' : 'viewBox="0 0 960 576"'));
-    assert.ok(svg.includes('href="data:image/png;base64,'), 'character must be self-contained');
+    assert.ok(svg.includes('href="data:image/webp;base64,UklGR'), 'character must be an embedded WebP');
     assert.ok(!svg.includes('href="http'), 'SVG images must not depend on remote resources');
   }
 });
