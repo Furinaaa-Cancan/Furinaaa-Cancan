@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/activity.svg profile/activity-mobile.svg profile/daily-summary.json
+          git add README.md profile/activity.svg profile/activity-mobile.svg profile/daily-summary.json
           git diff --cached --quiet && exit 0
           summary_date=$(node -p "JSON.parse(require('node:fs').readFileSync('profile/daily-summary.json', 'utf8')).date")
           git commit -m "chore(profile): daily stats ${summary_date}"

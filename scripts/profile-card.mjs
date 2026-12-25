@@ -155,6 +155,13 @@ export function renderDailySummary(data, now = new Date()) {
   }, null, 2) + '\n';
 }
 
+export function renderReadme(readme, data) {
+  const card = /(<img\b[^>]*\bsrc="[^"]*\/profile\/activity\.svg"[^>]*\balt=")[^"]*"/g;
+  if (readme.match(card)?.length !== 1) throw new Error('Expected one profile card in README.md');
+  const alt = `⭐ ${number(data.stars)} stars · 🔥 ${number(data.current)}-day streak · ${number(data.contributions)} contributions`;
+  return readme.replace(card, `$1${alt}"`);
+}
+
 // Three coordinated cards: stats and streak side by side, then a full-width graph.
 // Compact layout stacks the same cards without shrinking their labels.
 export function renderCard(data, compact = false) {
@@ -166,7 +173,8 @@ export function renderCard(data, compact = false) {
   const chartHeight = 316;
   const height = chartY + chartHeight;
   const activeDays = data.activeDays;
-  const remImage = readFileSync(new URL('../profile/assets/rem-moon.png', import.meta.url)).toString('base64');
+  // Encode once with cwebp -z 9 -exact rem-moon.png -o rem-moon.webp.
+  const remImage = readFileSync(new URL('../profile/assets/rem-moon.webp', import.meta.url)).toString('base64');
   const range = (from, to) => from && to ? `${dateLabel(from)} – ${dateLabel(to)}` : 'No active streak';
   const flower = (x, y, scale = 1) => `<g transform="translate(${x}, ${y}) scale(${scale})" fill="#fffdf4" stroke="#b8cce2" stroke-width=".65">${Array.from({ length: 5 }, (_, i) => `<ellipse cx="0" cy="-5.8" rx="3.6" ry="5.6" transform="rotate(${i * 72})"/>`).join('')}<circle r="2.6" fill="#eab9c8" stroke="none"/></g>`;
   const frame = (w, h) => `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="20" fill="url(#card-bg)" stroke="#b9cde1"/>
@@ -196,7 +204,7 @@ export function renderCard(data, compact = false) {
     <text class="heading" x="26" y="36">${escape(data.name)}'s GitHub Stats</text>
     <text class="caption muted" x="26" y="56">@${escape(data.login)}</text>
     ${rows}
-    <image x="${cardWidth - 169}" y="53" width="146" height="183" href="data:image/png;base64,${remImage}"/>
+    <image x="${cardWidth - 169}" y="53" width="146" height="183" href="data:image/webp;base64,${remImage}"/>
     <text class="micro muted" x="26" y="224">${number(activeDays)} active days in the past year</text>
   </g>`;
   const streakX = compact ? 0 : cardWidth + gap;
@@ -291,6 +299,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const token = process.env.GITHUB_TOKEN || execFileSync('gh', ['auth', 'token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
     const now = new Date();
     const data = summarize(await fetchProfile(login, token, now), now);
+    // Custom output directories are previews and must leave the profile README alone.
+    const readme = directory === 'profile' ? renderReadme(readFileSync('README.md', 'utf8'), data) : null;
     mkdirSync(directory, { recursive: true });
     for (const [name, compact] of [['activity.svg', false], ['activity-mobile.svg', true]]) {
       const path = join(directory, name);
@@ -300,6 +310,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const summaryPath = join(directory, 'daily-summary.json');
     writeFileSync(`${summaryPath}.tmp`, renderDailySummary(data, now));
     renameSync(`${summaryPath}.tmp`, summaryPath);
+    if (readme !== null) {
+      writeFileSync('README.md.tmp', readme);
+      renameSync('README.md.tmp', 'README.md');
+    }
     console.log(`Updated activity panels: ${number(data.contributions)} contributions, ${data.current}-day current streak, ${data.longest}-day longest streak, ${data.stars} stars; ${data.updated} UTC.`);
   } catch (error) {
     console.error(error.message);
