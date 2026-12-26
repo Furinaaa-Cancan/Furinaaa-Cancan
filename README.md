@@ -44,7 +44,7 @@ We illustrate and rig Live2D characters, synthesize speech and produce singing v
 
 <picture>
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Furinaaa-Cancan/Furinaaa-Cancan/main/profile/activity-mobile.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Furinaaa-Cancan/Furinaaa-Cancan/main/profile/activity.svg" alt="⭐ 213 stars · 🔥 308-day streak · 15,164 contributions" />
+  <img width="100%" src="https://raw.githubusercontent.com/Furinaaa-Cancan/Furinaaa-Cancan/main/profile/activity.svg" alt="⭐ 229 stars · 🔥 309-day streak · 15,190 contributions" />
 </picture>
 
 </div>
